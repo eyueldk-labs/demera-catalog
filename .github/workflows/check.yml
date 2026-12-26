@@ -1,0 +1,32 @@
+# The check a pull request must pass before it can merge into main.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # No path filter: main requires this job, and one that never starts would block the merge.
+  # On GitHub's machine: the repository is public, and our own server never runs a public one's jobs.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Check every app
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          pip install --quiet --break-system-packages pyyaml==6.0.3
+          python3 .github/scripts/check.py $BASE

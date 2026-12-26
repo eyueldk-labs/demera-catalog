@@ -24,3 +24,12 @@ updates:
     update-types: [version-update:semver-major]
   - dependency-name: mysql
     update-types: [version-update:semver-major]
+  # Odoo 20 can't open the databases Odoo 19 made: its health check passes, and every page fails.
+  - dependency-name: odoo
+    update-types: [version-update:semver-major]
+  # Paperless talks to the majors its own Compose file names: with Gotenberg 9 or Tika 4,
+  # every office document and email fails. Raise them when Paperless does.
+  - dependency-name: gotenberg/gotenberg
+    update-types: [version-update:semver-major]
+  - dependency-name: apache/tika
+    update-types: [version-update:semver-major]
